@@ -21,6 +21,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Indexer les médias publics
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          files = [{"path": p.as_posix()} for p in sorted(Path("media-test").glob("*/*")) if p.is_file() and p.suffix.lower() in {".pdf", ".jpg", ".jpeg", ".png", ".webp"}]
+          Path("media-index.json").write_text(json.dumps(files, ensure_ascii=False), encoding="utf-8")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
